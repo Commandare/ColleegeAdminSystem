@@ -1,14 +1,36 @@
-/*---------------------------------------------
-File:
-studentRoutes.js
+/*
+--------------------------------------------------------------------------
+File: studentRoutes.js
+--------------------------------------------------------------------------
+
+Project:
+College Administration System
 
 Purpose:
-Defines URLs related to students.
+Defines all HTTP routes related to student records.
 
-Responsibilities:
-- Receive HTTP requests
-- Send requests to controllers
----------------------------------------------
+Description:
+Routes act as the entry point into the application. When a request
+arrives from a web browser, Postman, or another application, Express
+determines which controller function should process that request.
+
+This file does NOT:
+- Access the database
+- Execute SQL queries
+- Contain business logic
+
+Those responsibilities belong to the Student Controller.
+
+----------------
+Current Endpoints
+----------------
+
+GET    /students
+GET    /students/:id
+POST   /students
+PUT    /students/:id
+DELETE /students/:id
+--------------------------------------------------------------------------
 */
 
 const express = require("express");
@@ -17,20 +39,66 @@ const router = express.Router();
 
 const studentController = require("../controllers/studentController");
 
+/*
+--------------------------------------------------------------------------
+GET /students
+--------------------------------------------------------------------------
+Purpose:
+Retrieve every student stored in the database.
+--------------------------------------------------------------------------
+*/
+router.get("/", studentController.getStudents);
 
+/*
+--------------------------------------------------------------------------
+GET /students/:id
+--------------------------------------------------------------------------
+Purpose:
+Retrieve one student using the StudentID.
+--------------------------------------------------------------------------
+*/
+router.get("/:id", studentController.getStudentById);
 
-// ---------------------------------------------
-// GET /students
-//
-// Purpose:
-// Return all students from database.
-// ---------------------------------------------
+/*
+--------------------------------------------------------------------------
+POST /students
+--------------------------------------------------------------------------
+Purpose:
+Create a new student record.
+--------------------------------------------------------------------------
+*/
+router.post("/", studentController.createStudent);
 
-router.get("/", studentController.getAllStudents);
+/*
+--------------------------------------------------------------------------
+PUT /students/:id
+--------------------------------------------------------------------------
+Purpose:
+Update an existing student.
+--------------------------------------------------------------------------
+*/
+router.put("/:id", studentController.updateStudent);
 
+/*
+--------------------------------------------------------------------------
+DELETE /students/:id
+--------------------------------------------------------------------------
+Purpose:
+Delete a student record.
+--------------------------------------------------------------------------
+*/
+router.delete("/:id", studentController.deleteStudent);
 
+/*
+--------------------------------------------------------------------------
+Export Router
+--------------------------------------------------------------------------
+Makes this router available to app.js.
 
-// Export router
+Example:
+
+app.use("/students", studentRoutes);
+--------------------------------------------------------------------------
+*/
 
 module.exports = router;
-

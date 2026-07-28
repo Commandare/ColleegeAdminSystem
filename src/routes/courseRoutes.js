@@ -1,48 +1,104 @@
 /*
----------------------------------------------
-File:
-courseRoutes.js
+--------------------------------------------------------------------------
+File: courseRoutes.js
+--------------------------------------------------------------------------
+
+Project:
+College Administration System
 
 Purpose:
-Defines API endpoints related to courses.
+Defines all HTTP routes related to courses.
 
-Responsibilities:
-- Receive course requests
-- Send requests to controllers
----------------------------------------------
+Description:
+Routes act as the entry point into the application. When a request
+arrives from a web browser, Postman, or another application, Express
+determines which controller function should process that request.
+
+This file does NOT:
+- Access the database
+- Execute SQL queries
+- Contain business logic
+
+Those responsibilities belong to the Course Controller.
+
+----------------
+Current Endpoints
+----------------
+
+GET    /courses
+GET    /courses/:id
+POST   /courses
+PUT    /courses/:id
+DELETE /courses/:id
+--------------------------------------------------------------------------
 */
-
 
 const express = require("express");
 
 const router = express.Router();
 
-
-// ---------------------------------------------
-// Import Controller
-//
-// Loads course functions from the controller.
-// ---------------------------------------------
-
 const courseController = require("../controllers/courseController");
 
-console.log("COURSE CONTROLLER TEST:");
-console.log(courseController);
+/*
+--------------------------------------------------------------------------
+GET /courses
+--------------------------------------------------------------------------
+Purpose:
+Retrieve every course stored in the database.
+--------------------------------------------------------------------------
+*/
+router.get("/", courseController.getCourses);
 
+/*
+--------------------------------------------------------------------------
+GET /courses/:id
+--------------------------------------------------------------------------
+Purpose:
+Retrieve one course using the CourseID.
+--------------------------------------------------------------------------
+*/
+router.get("/:id", courseController.getCourseById);
 
-// ---------------------------------------------
-// GET /courses
-//
-// Purpose:
-// Return all courses from the database.
-// ---------------------------------------------
+/*
+--------------------------------------------------------------------------
+POST /courses
+--------------------------------------------------------------------------
+Purpose:
+Create a new course.
+--------------------------------------------------------------------------
+*/
+router.post("/", courseController.createCourse);
 
-router.get("/", courseController.getAllCourses);
+/*
+--------------------------------------------------------------------------
+PUT /courses/:id
+--------------------------------------------------------------------------
+Purpose:
+Update an existing course.
+--------------------------------------------------------------------------
+*/
+router.put("/:id", courseController.updateCourse);
 
+/*
+--------------------------------------------------------------------------
+DELETE /courses/:id
+--------------------------------------------------------------------------
+Purpose:
+Delete a course.
+--------------------------------------------------------------------------
+*/
+router.delete("/:id", courseController.deleteCourse);
 
+/*
+--------------------------------------------------------------------------
+Export Router
+--------------------------------------------------------------------------
+Makes this router available to app.js.
 
-// ---------------------------------------------
-// Export Router
-// ---------------------------------------------
+Example:
+
+app.use("/courses", courseRoutes);
+--------------------------------------------------------------------------
+*/
 
 module.exports = router;

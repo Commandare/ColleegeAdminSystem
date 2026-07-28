@@ -63,6 +63,8 @@ const db = new sqlite3.Database(dbPath, (error) => {
 
     console.log("Connected to SQLite database.");
 
+    db.run("PRAGMA foreign_keys = ON;");
+
 });
 
 
