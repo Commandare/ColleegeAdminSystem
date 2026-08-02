@@ -323,8 +323,9 @@ app.listen(PORT, () => {
 
     console.log("--------------------------------------------------");
     console.log("College Administration System");
-    console.log("Server started successfully.");
-    console.log("Listening on port:", PORT);
+    console.log("Environment : Develeopment");
+    console.log("Server port  : 3000 ");
+    console.log("API Stataus : Running ");
     console.log("--------------------------------------------------");
 
 });

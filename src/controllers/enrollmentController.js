@@ -1,145 +1,241 @@
-/*
---------------------------------------------------------------------------
-File: enrollmentRoutes.js
---------------------------------------------------------------------------
-
-Project:
-College Administration System
-
-Purpose:
-Defines all HTTP routes related to student enrollments.
-
-Description:
-Routes act as the entry point into the application. When a request
-arrives from a web browser, Postman, or another application, Express
-determines which controller function should process that request.
-
-This file does NOT:
-- Access the database
-- Execute SQL queries
-- Contain business logic
-
-Those responsibilities belong to the Enrollment Controller.
-
-----------------
-Current Endpoints
-----------------
-
-GET    /enrollments
-GET    /enrollments/:id
-POST   /enrollments
-PUT    /enrollments/:id
-DELETE /enrollments/:id
-
-----------------
-Future Endpoints
-----------------
-
-GET    /students/:id/schedule
-GET    /courses/:id/students
---------------------------------------------------------------------------
-*/
-
-const express = require("express");
-
-const router = express.Router();
-
-const enrollmentController = require("../controllers/enrollmentController");
+const db = require("../database");
 
 /*
---------------------------------------------------------------------------
-GET /enrollments
---------------------------------------------------------------------------
-
-Purpose:
-Retrieve every enrollment stored in the database.
-
-Controller:
-enrollmentController.getEnrollments()
---------------------------------------------------------------------------
+GET All Enrollments
 */
-router.get("/", enrollmentController.getEnrollments);
+const getEnrollments = (req, res) => {
+
+    const sql =
+        "SELECT EnrollmentID, StudentID, CourseID, Semester, Grade " +
+        "FROM Enrollments;";
+
+    db.all(sql, [], (err, rows) => {
+
+        if (err) {
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to retrieve enrollments.",
+                error: err.message
+            });
+
+        }
+
+        res.status(200).json({
+            success: true,
+            count: rows.length,
+            data: rows
+        });
+
+    });
+
+};
+
 
 /*
---------------------------------------------------------------------------
-GET /enrollments/:id
---------------------------------------------------------------------------
-
-Purpose:
-Retrieve a single enrollment using its EnrollmentID.
-
-Controller:
-enrollmentController.getEnrollmentById()
---------------------------------------------------------------------------
+GET Enrollment By ID
 */
-router.get("/:id", enrollmentController.getEnrollmentById);
+const getEnrollmentById = (req, res) => {
+
+    const enrollmentID = req.params.id;
+
+    const sql =
+        "SELECT EnrollmentID, StudentID, CourseID, Semester, Grade " +
+        "FROM Enrollments " +
+        "WHERE EnrollmentID = ?;";
+
+    db.get(sql, [enrollmentID], (err, row) => {
+
+        if (err) {
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to retrieve enrollment.",
+                error: err.message
+            });
+
+        }
+
+        if (!row) {
+
+            return res.status(404).json({
+                success: false,
+                message: "Enrollment not found."
+            });
+
+        }
+
+        res.status(200).json({
+            success: true,
+            data: row
+        });
+
+    });
+
+};
+
 
 /*
---------------------------------------------------------------------------
-POST /enrollments
---------------------------------------------------------------------------
-
-Purpose:
-Register a student in a course.
-
-Expected JSON Body:
-
-{
-    "StudentID": 2,
-    "CourseID": 4,
-    "Semester": "Fall 2026",
-    "Grade": null
-}
-
-Controller:
-enrollmentController.createEnrollment()
---------------------------------------------------------------------------
+CREATE Enrollment
 */
-router.post("/", enrollmentController.createEnrollment);
+const createEnrollment = (req, res) => {
+
+    const {
+        StudentID,
+        CourseID,
+        Semester,
+        Grade
+    } = req.body;
+
+    if (!StudentID || !CourseID || !Semester) {
+
+        return res.status(400).json({
+            success: false,
+            message: "StudentID, CourseID, and Semester are required."
+        });
+
+    }
+
+    const sql =
+        "INSERT INTO Enrollments " +
+        "(StudentID, CourseID, Semester, Grade) " +
+        "VALUES (?, ?, ?, ?);";
+
+    db.run(
+        sql,
+        [
+            StudentID,
+            CourseID,
+            Semester,
+            Grade
+        ],
+        function (err) {
+
+            if (err) {
+
+                return res.status(500).json({
+                    success: false,
+                    message: "Unable to create enrollment.",
+                    error: err.message
+                });
+
+            }
+
+            res.status(201).json({
+                success: true,
+                message: "Enrollment created successfully.",
+                EnrollmentID: this.lastID
+            });
+
+        }
+    );
+
+};
 
 /*
---------------------------------------------------------------------------
-PUT /enrollments/:id
---------------------------------------------------------------------------
-
-Purpose:
-Update an existing enrollment record.
-
-Controller:
-enrollmentController.updateEnrollment()
---------------------------------------------------------------------------
+UPDATE Enrollment
 */
-router.put("/:id", enrollmentController.updateEnrollment);
+const updateEnrollment = (req, res) => {
+
+    const enrollmentID = req.params.id;
+
+    const {
+        StudentID,
+        CourseID,
+        Semester,
+        Grade
+    } = req.body;
+
+    const sql =
+        "UPDATE Enrollments " +
+        "SET StudentID = ?, CourseID = ?, Semester = ?, Grade = ? " +
+        "WHERE EnrollmentID = ?;";
+
+    db.run(
+        sql,
+        [
+            StudentID,
+            CourseID,
+            Semester,
+            Grade,
+            enrollmentID
+        ],
+        function (err) {
+
+            if (err) {
+
+                return res.status(500).json({
+                    success: false,
+                    message: "Unable to update enrollment.",
+                    error: err.message
+                });
+
+            }
+
+            if (this.changes === 0) {
+
+                return res.status(404).json({
+                    success: false,
+                    message: "Enrollment not found."
+                });
+
+            }
+
+            res.status(200).json({
+                success: true,
+                message: "Enrollment updated successfully."
+            });
+
+        }
+    );
+
+};
 
 /*
---------------------------------------------------------------------------
-DELETE /enrollments/:id
---------------------------------------------------------------------------
-
-Purpose:
-Remove an enrollment record from the database.
-
-Example:
-
-DELETE http://localhost:3000/enrollments/5
-
-Controller:
-enrollmentController.deleteEnrollment()
---------------------------------------------------------------------------
+DELETE Enrollment
 */
-router.delete("/:id", enrollmentController.deleteEnrollment);
+const deleteEnrollment = (req, res) => {
 
-/*
---------------------------------------------------------------------------
-Export Router
---------------------------------------------------------------------------
+    const enrollmentID = req.params.id;
 
-Makes this router available to app.js.
+    const sql =
+        "DELETE FROM Enrollments " +
+        "WHERE EnrollmentID = ?;";
 
-Example:
+    db.run(sql, [enrollmentID], function (err) {
 
-app.use("/enrollments", enrollmentRoutes);
---------------------------------------------------------------------------
-*/
+        if (err) {
 
-module.exports = router;
+            return res.status(500).json({
+                success: false,
+                message: "Unable to delete enrollment.",
+                error: err.message
+            });
+
+        }
+
+        if (this.changes === 0) {
+
+            return res.status(404).json({
+                success: false,
+                message: "Enrollment not found."
+            });
+
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Enrollment deleted successfully."
+        });
+
+    });
+
+};
+
+module.exports = {
+    getEnrollments,
+    getEnrollmentById,
+    createEnrollment,
+    updateEnrollment,
+    deleteEnrollment
+};

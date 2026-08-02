@@ -208,32 +208,33 @@ const createStudent = (req, res) => {
         "VALUES (?, ?, ?, ?);";
 
     db.run(
-        sql,
-        [
-            FirstName,
-            LastName,
-            Email,
-            Major
-        ],
-        function (err) {
-A
+    sql,
+    [
+        FirstName,
+        LastName,
+        Email,
+        Major
+    ],
+    function (err) {
 
-                return res.status(500).json({
-                    success: false,
-                    message: "Unable to create student.",
-                    error: err.message
-                });
+        if (err) {
 
-            }
-
-            res.status(201).json({
-                success: true,
-                message: "Student created successfully.",
-                StudentID: this.lastID
+            return res.status(500).json({
+                success: false,
+                message: "Unable to create student.",
+                error: err.message
             });
 
         }
-    );
+
+        res.status(201).json({
+            success: true,
+            message: "Student created successfully.",
+            StudentID: this.lastID
+        });
+
+    }
+);
 
 };
 
