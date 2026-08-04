@@ -107,7 +107,7 @@ CREATE TABLE Enrollments (
     EnrollmentID INTEGER PRIMARY KEY,
 
     StudentID INTEGER NOT NULL,
-
+    
     CourseID INTEGER NOT NULL,
 
     Semester TEXT NOT NULL,
@@ -121,5 +121,6 @@ CREATE TABLE Enrollments (
     FOREIGN KEY (CourseID)
         REFERENCES Courses(CourseID)
         ON DELETE CASCADE
+    UNIQUE (StudentID, CourseID, Semester)
 
 );

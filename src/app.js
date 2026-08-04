@@ -44,7 +44,7 @@ const studentRoutes = require("./routes/studentRoutes");
 const courseRoutes = require("./routes/courseRoutes");
 const enrollmentRoutes = require("./routes/enrollmentRoutes");
 const instructorRoutes = require("./routes/instructorRoutes");
-
+const reportRoutes = require("./routes/reportRoutes");
 
 /*
 --------------------------------------------------------------------------
@@ -226,7 +226,21 @@ DELETE /instructors/1
 */
 
 app.use("/instructors", instructorRoutes);
+app.use("/students", studentRoutes);
+app.use("/courses", courseRoutes);
+app.use("/enrollments", enrollmentRoutes);
+app.use("/instructors", instructorRoutes);
+app.use("/reports", reportRoutes);
 
+/*
+The 404 handler remains below every valid route.
+*/
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Route not found."
+    });
+});
 
 /*
 --------------------------------------------------------------------------
